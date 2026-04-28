@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hause Caps | Catálogo Completo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #c5a059; --dark: #000000; --light-gray: #f9f9f9; }
+        body { font-family: 'Inter', sans-serif; margin: 0; background: #fff; color: var(--dark); -webkit-font-smoothing: antialiased; }
+        
+        header { padding: 2.5rem 1rem; text-align: center; background: var(--dark); color: white; position: sticky; top: 0; z-index: 1001; }
+        h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; letter-spacing: 4px; margin: 0; text-transform: uppercase; }
+        .search-box { margin-top: 15px; width: 85%; max-width: 400px; padding: 12px 20px; border: none; border-radius: 25px; outline: none; font-size: 1rem; }
+
+        .brand-nav { display: flex; overflow-x: auto; background: var(--light-gray); padding: 12px; gap: 8px; border-bottom: 1px solid #eee; -webkit-overflow-scrolling: touch; }
+        .brand-chip { white-space: nowrap; padding: 8px 16px; background: white; border: 1px solid #ddd; border-radius: 20px; font-size: 0.7rem; font-weight: 600; cursor: pointer; text-transform: uppercase; }
+        .brand-chip.active { background: var(--dark); color: white; border-color: var(--dark); }
+
+        .container { padding: 15px; max-width: 1200px; margin: 0 auto; min-height: 80vh; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        @media (min-width: 768px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+
+        .card { border: 1px solid #f0f0f0; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; background: white; position: relative; }
+        .img-container { width: 100%; height: 180px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; }
+        .card img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        
+        .gender-tag { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.05); padding: 2px 8px; font-size: 0.6rem; text-transform: uppercase; border-radius: 10px; font-weight: bold; }
+
+        .info { padding: 10px; text-align: center; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; }
+        .brand-name { font-size: 0.55rem; text-transform: uppercase; color: var(--accent); letter-spacing: 1px; font-weight: 700; }
+        .perfume-name { font-size: 0.8rem; font-weight: 600; margin: 4px 0; line-height: 1.1; }
+        
+        .btn-insta { display: block; background: var(--dark); color: white; text-decoration: none; padding: 12px; font-size: 0.7rem; font-weight: 800; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
+
+        .footer-cta { background: var(--light-gray); padding: 50px 20px; text-align: center; }
+        .insta-highlight { color: var(--dark); font-weight: bold; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>HAUSE CAPS</h1>
+    <input type="text" id="search" class="search-box" placeholder="Buscar perfume o marca...">
+</header>
+
+<div class="brand-nav" id="nav">
+    <button class="brand-chip active" onclick="filterBrand('all', this)">Todas</button>
+</div>
+
+<div class="container">
+    <div class="grid" id="mainGrid"></div>
+</div>
+
+<section class="footer-cta">
+    <p style="font-family: 'Playfair Display'; font-size: 1.2rem;">¿Tu aroma favorito no está aquí? Lo conseguimos.</p>
+    <p>Cotiza por <a href="https://www.instagram.com/hause__capss?igsh=bGlwd2diaDczdjQ4&utm_source=qr" class="insta-highlight">Instagram</a></p>
+</section>
+
+<script>
+const insta = "https://www.instagram.com/hause__capss?igsh=bGlwd2diaDczdjQ4&utm_source=qr";
+
+// --- BASE DE DATOS DE IMÁGENES REALES ---
+const perfumeImages = {
+    // CAROLINA HERRERA
+    "212 Men NYC": "https://img.fragrancex.com/images/products/parent/medium/1125m.jpg",
+    "Bad Boy": "https://img.fragrancex.com/images/products/parent/medium/78347m.jpg",
+    "212 VIP Men": "https://img.fragrancex.com/images/products/parent/medium/68213m.jpg",
+    "CH Men": "https://img.fragrancex.com/images/products/parent/medium/66184m.jpg",
+    "Bad Boy Cobalt": "https://img.fragrancex.com/images/products/parent/medium/82261m.jpg",
+    "212 Men Heroes": "https://img.fragrancex.com/images/products/parent/medium/81504m.jpg",
+    "CH Men Privé": "https://img.fragrancex.com/images/products/parent/medium/72571m.jpg",
+    "212 VIP Black": "https://img.fragrancex.com/images/products/parent/medium/75730m.jpg",
+    "Bad Boy Le Parfum": "https://img.fragrancex.com/images/products/parent/medium/81005m.jpg",
+    "212 Sexy Men": "https://img.fragrancex.com/images/products/parent/medium/60908m.jpg",
+    "Good Girl": "https://img.fragrancex.com/images/products/parent/medium/73913w.jpg",
+    "212 VIP Rosé": "https://img.fragrancex.com/images/products/parent/medium/71235w.jpg",
+    "Carolina Herrera Classic": "https://img.fragrancex.com/images/products/parent/medium/321w.jpg",
+    "212 Sexy Women": "https://img.fragrancex.com/images/products/parent/medium/60825w.jpg",
+    "Very Good Girl": "https://img.fragrancex.com/images/products/parent/medium/80918w.jpg",
+    "Good Girl Blush": "https://img.fragrancex.com/images/products/parent/medium/83277w.jpg",
+    "CH Women": "https://img.fragrancex.com/images/products/parent/medium/64516w.jpg",
+    "212 Heroes For Her": "https://img.fragrancex.com/images/products/parent/medium/82051w.jpg",
+    "Good Girl Midnight": "https://img.fragrancex.com/images/products/parent/medium/82823w.jpg",
+    "CH Pasión": "https://img.fragrancex.com/images/products/parent/medium/83721w.jpg",
+
+    // DIOR
+    "Sauvage EDT": "https://img.fragrancex.com/images/products/parent/medium/72544m.jpg",
+    "Dior Homme Intense": "https://img.fragrancex.com/images/products/parent/medium/64547m.jpg",
+    "Fahrenheit": "https://img.fragrancex.com/images/products/parent/medium/501m.jpg",
+    "Sauvage Elixir": "https://img.fragrancex.com/images/products/parent/medium/81404m.jpg",
+    "Dior Homme Sport": "https://img.fragrancex.com/images/products/parent/medium/61989m.jpg",
+    "Eau Sauvage": "https://img.fragrancex.com/images/products/parent/medium/492m.jpg",
+    "Dior Homme": "https://img.fragrancex.com/images/products/parent/medium/60783m.jpg",
+    "Sauvage Parfum": "https://img.fragrancex.com/images/products/parent/medium/78411m.jpg",
+    "Higher": "https://img.fragrancex.com/images/products/parent/medium/60456m.jpg",
+    "Dior Homme Cologne": "https://img.fragrancex.com/images/products/parent/medium/70415m.jpg",
+    "J'adore": "https://img.fragrancex.com/images/products/parent/medium/1202w.jpg",
+    "Miss Dior EDP": "https://img.fragrancex.com/images/products/parent/medium/1393w.jpg",
+    "Hypnotic Poison": "https://img.fragrancex.com/images/products/parent/medium/1179w.jpg",
+    "Miss Dior Blooming Bouquet": "https://img.fragrancex.com/images/products/parent/medium/71120w.jpg",
+    "Pure Poison": "https://img.fragrancex.com/images/products/parent/medium/60655w.jpg",
+    "Joy by Dior": "https://img.fragrancex.com/images/products/parent/medium/76938w.jpg",
+    "Addict": "https://img.fragrancex.com/images/products/parent/medium/60161w.jpg",
+    "Dune": "https://img.fragrancex.com/images/products/parent/medium/482w.jpg",
+    "Poison Girl": "https://img.fragrancex.com/images/products/parent/medium/73617w.jpg",
+    "J'adore Parfum d'Eau": "https://img.fragrancex.com/images/products/parent/medium/82436w.jpg"
+};
+
+const data = {
+    "Carolina Herrera": {
+        H: ["212 Men NYC", "Bad Boy", "212 VIP Men", "CH Men", "Bad Boy Cobalt", "212 Men Heroes", "CH Men Privé", "212 VIP Black", "Bad Boy Le Parfum", "212 Sexy Men"],
+        M: ["Good Girl", "212 VIP Rosé", "Carolina Herrera Classic", "212 Sexy Women", "Very Good Girl", "Good Girl Blush", "CH Women", "212 Heroes For Her", "Good Girl Midnight", "CH Pasión"]
+    },
+    "Dior": {
+        H: ["Sauvage EDT", "Dior Homme Intense", "Fahrenheit", "Sauvage Elixir", "Dior Homme Sport", "Eau Sauvage", "Dior Homme", "Sauvage Parfum", "Higher", "Dior Homme Cologne"],
+        M: ["J'adore", "Miss Dior EDP", "Hypnotic Poison", "Miss Dior Blooming Bouquet", "Pure Poison", "Joy by Dior", "Addict", "Dune", "Poison Girl", "J'adore Parfum d'Eau"]
+    },
+    "Chanel": {
+        H: ["Bleu de Chanel EDT", "Allure Homme Sport", "Platinum Égoïste", "Bleu de Chanel Parfum", "Allure Homme Edition Blanche", "Chanel Pour Monsieur", "Égoïste", "Allure Homme", "Bleu de Chanel EDP", "Anteus"],
+        M: ["Coco Mademoiselle", "Chanel No. 5", "Chance Eau Tendre", "Gabrielle Chanel", "Coco Noir", "Allure Sensuelle", "Chance Eau Fraîche", "Chanel No. 19", "Cristalle", "Coco Eau de Parfum"]
+    },
+    "Paco Rabanne": {
+        H: ["1 Million", "Invictus", "Phantom", "1 Million Lucky", "Invictus Victory", "XS Pour Homme", "Black XS", "1 Million Elixir", "Invictus Platinum", "Ultraviolet Man"],
+        M: ["Lady Million", "Olympea", "Fame", "Pure XS For Her", "Lady Million Empire", "Ultraviolet", "Olympea Flora", "Lady Million Lucky", "Calandre", "Fame Parfum"]
+    },
+    "Armani": {
+        H: ["Acqua di Giò EDT", "Armani Code", "Acqua di Giò Profondo", "Stronger With You", "Armani Code Parfum", "Acqua di Giò Parfum", "Stronger With You Intensely", "Eau Pour Homme", "Armani Code Absolu", "Acqua di Giò Absolu"],
+        M: ["Sí", "My Way", "Acqua di Gioia", "Sí Passione", "Emporio Armani Because It's You", "My Way Floral", "Air di Gioia", "Armani Mania (F)", "Sky di Gioia", "Terra di Gioia"]
+    },
+    "YSL": {
+        H: ["Y EDP", "La Nuit de L'Homme", "L'Homme", "Kouros", "Y Le Parfum", "L'Homme Ultime", "Body Kouros", "Y EDT", "Jazz", "M7 Oud Absolu"],
+        M: ["Libre", "Black Opium", "Mon Paris", "Rive Gauche", "Cinema", "Libre Intense", "Opium (Classic)", "Black Opium Extreme", "Manifesto", "Paris"]
+    },
+    "Versace": {
+        H: ["Eros", "Versace Pour Homme", "Dylan Blue", "Eros Flame", "Blue Jeans", "Man Eau Fraîche", "The Dreamer", "L'Homme", "Eros Parfum", "Oud Noir"],
+        M: ["Bright Crystal", "Eros Pour Femme", "Dylan Blue Pour Femme", "Crystal Noir", "Yellow Diamond", "Dylan Purple", "Versace Woman", "Red Jeans", "Vanitas", "Bright Crystal Absolu"]
+    },
+    "Hugo Boss": {
+        H: ["Boss Bottled", "Hugo Man", "Boss The Scent", "Hugo Just Different", "Boss Bottled Night", "Hugo Reversed", "Boss Bottled Infinite", "Boss Orange Man", "Hugo Energise", "Boss Bottled Marine"],
+        M: ["The Scent for Her", "Hugo Woman", "Boss Alive", "Boss Ma Vie", "Boss Nuit", "Deep Red", "Boss Jour", "Boss Femme", "Boss Orange Women", "Boss Alive Intense"]
+    },
+    "Lancôme": {
+        H: ["Hypnôse Homme", "Miracle Homme", "Sagamore", "Balafre", "Trésor Men", "Magie Noire (U)", "Ô de Lancôme (U)", "Cuir de Lancôme (U)", "Maison Lancôme", "L'Autre Ôud"],
+        M: ["La Vie Est Belle", "Idôle", "Trésor", "La Nuit Trésor", "Miracle", "Idôle Aura", "Poême", "Magie Noire", "Trésor Midnight Rose", "La Vie Est Belle Rose"]
+    },
+    "Dolce & Gabbana": {
+        H: ["Light Blue Pour Homme", "The One For Men", "K", "Light Blue Intense", "D&G Pour Homme", "The One Mysterious Night", "Intenso", "The One Royal Night", "K EDP", "Light Blue Summer Vibes"],
+        M: ["Light Blue", "The One For Her", "Dolce Original", "L'Imperatrice", "Light Blue Intense", "Dolce Garden", "Devotion", "Dolce Lily", "The Only One", "Q"]
+    },
+    "Nautica": {
+        H: ["Voyage", "Blue", "Classic", "N-83", "Life", "Midnight Voyage", "Blue Ambition", "Competition", "Heritage", "Aqua Rush"],
+        M: ["Blue Sail", "Heritage", "Bermuda Blue", "My Voyage", "Woman", "Latitude Longitude", "White Sail", "Oceans", "Pure Nautica", "Rivage"]
+    },
+    "Calvin Klein": {
+        H: ["CK One", "Eternity for Men", "CK Be", "Obsession for Men", "CK Defy", "CK Free", "Eternity Aqua", "CK IN2U Him", "Escape for Men", "Contradiction"],
+        M: ["Euphoria", "CK One", "Eternity for Women", "CK IN2U Her", "Obsession", "Eternity Moment", "CK Everyone", "Beauty", "Escape for Women", "CK One Shock"]
+    },
+    "Coach": {
+        H: ["Coach For Men", "Coach Blue", "Coach Platinum", "Coach Green", "Coach Open Road", "Coach Leather", "Coach New York", "Coach Graphite", "Coach Black", "Coach Gold"],
+        M: ["Coach Dreams", "Coach Floral", "Coach Dreams Sunset", "Coach Wild Rose", "Coach Love", "Coach EDT", "Coach Poppy", "Coach Rogue", "Coach Floral Blush", "Coach Signature"]
+    },
+    "Guess": {
+        H: ["Seductive Homme", "Guess 1981", "Guess Dare", "Seductive Blue", "Guess Night", "Guess Effect", "Guess Indigo", "Guess Man", "Guess Los Angeles", "Seductive Red"],
+        M: ["Guess Seductive", "Guess Pink", "Guess Girl", "Guess 1981 Indigo", "Guess Bella Vita", "Guess Marciano", "Guess Gold", "Seductive Noir", "Double Dare", "Guess Dare Women"]
+    },
+    "Gucci": {
+        H: ["Guilty Pour Homme", "Guilty Absolute", "Memoira d'une Odeur", "Gucci By Gucci", "Guilty Black", "Guilty Elixir", "Gucci Sport", "Guilty Love Edition", "Made to Measure", "Gucci Oud"],
+        M: ["Gucci Bloom", "Flora Gorgeous Gardenia", "Guilty Pour Femme", "Gucci Rush", "Bloom Acqua di Fiori", "Gucci Bamboo", "Flora Gorgeous Jasmine", "Flora Gorgeous Magnolia", "Gucci Envy Me", "Bloom Profumo di Fiori"]
+    },
+    "Prada": {
+        H: ["Prada L'Homme", "Luna Rossa Carbon", "Luna Rossa Ocean", "Prada Amber", "Luna Rossa Black", "Luna Rossa Sport", "L'Homme L'Eau", "Luna Rossa Original", "L'Homme Intense", "Prada Olfactories"],
+        M: ["Prada Paradoxe", "Prada Candy", "Prada La Femme", "Infusion d'Iris", "Prada Candy Night", "Paradoxe Intense", "Candy Florale", "Candy Gloss", "Infusion de Fleur", "La Femme L'Eau"]
+    },
+    "Valentino": {
+        H: ["Uomo Born in Roma", "Uomo Intense", "Uomo Original", "Born in Roma Yellow Dream", "Uomo Coral Fantasy", "Uomo Acqua", "Rockstud Noir", "Uomo Edition Noire", "Uomo Silver", "Born in Roma Intense"],
+        M: ["Donna Born in Roma", "Voce Viva", "Born in Roma Coral Fantasy", "Valentina", "Born in Roma Yellow Dream", "Voce Viva Intensa", "Valentina Pink", "Donna ACQUA", "Donna Original", "Born in Roma Pink PP"]
+    },
+    "Natura": {
+        H: ["Kaiak Clásico", "Homem Dom", "Essencial Exclusivo", "Kaiak Urbe", "Homem Tato", "Biografia Assinatura", "Humor a Dois", "Essencial Oud", "Kaiak Aero", "Homem Sagaz"],
+        M: ["Kaiak Femenino", "Humor Proprio", "Ekos Castaña", "Ilía Secreto", "Luna Clásico", "Ekos Pitanga", "Essencial Mirra", "Kriska Drama", "Meu Primero Humor", "Luna Rose"]
+    },
+    "Jafra": {
+        H: ["Navîgo Ocean", "JF9 Black", "Epic", "Legend", "Xclusive", "JF9 Blue", "Valferra", "Navîgo", "JF9 Chrome", "Executive"],
+        M: ["Double Nature Glam", "Adorisse", "Pastel", "Gardenia Blossom", "Double Nature Sexy", "Diamonds", "Eau d'Arômes", "Reflections", "Vesen", "Adorisse Pure Gold"]
+    },
+    "Mary Kay": {
+        H: ["Magnetic Passion", "Cityscape Him", "High Intensity", "Domain", "Tribute", "Authentic Hero", "High Intensity Ocean", "True Dimensions", "Velocity", "Suede"],
+        M: ["Cityscape Her", "Bella Belara", "Thinking of You", "Love Fearlessly", "Illuminea", "Upbeat", "Pink Diamonds", "Dream Fearlessly", "Enchanted Wish", "Belara"]
+    },
+    "Victoria's Secret": {
+        H: ["Very Sexy For Him", "Very Sexy For Him 2", "Very Sexy Platinum", "Deepwater", "Ocean", "VS Him Platinum", "VS Him Deepwater", "Very Sexy Sea", "Very Sexy Night", "VS Him Sage"],
+        M: ["Bombshell", "Tease", "Heavenly", "Love Spell", "Pure Seduction", "Bare", "Dream Angel", "Bombshell Seduction", "Tease Candy Noir", "Angel Gold"]
+    },
+    "Montblanc": {
+        H: ["Explorer", "Legend", "Legend Spirit", "Explorer Ultra Blue", "Individuel", "Legend Red", "Starwalker", "Emblem", "Legend Night", "Presence"],
+        M: ["Signature", "Lady Emblem", "Presence d'une Femme", "Signature Absolue", "Femme Individuelle", "Lady Emblem L'Eau", "Emblem Elixir", "Signature Summer", "Femme de Montblanc", "Lady Emblem Elixir"]
+    },
+    "Lacoste": {
+        H: ["L.12.12 Blanc", "Lacoste Red", "Essential", "L.12.12 Noir", "Challenge", "Match Point", "L.12.12 Bleu", "Lacoste Pour Homme", "Magnetic For Him", "Booster"],
+        M: ["Lacoste Pour Femme", "L.12.12 Rose", "Magnetic For Her", "Touch of Pink", "Pour Femme Intense", "French Panache", "Love of Pink", "Sensuelle", "Joy of Pink", "L.12.12 Sparkling"]
+    },
+    "Lattafa": {
+        H: ["Khamrah", "Asad", "Bade'e Al Oud", "Ameer Al Oudh", "Maahir Black", "Najdia", "Ramz Silver", "Qaa'ed", "Hayaati", "Ejaazi"],
+        M: ["Yara Rosa", "Yara Tous", "Nebras", "Fakhar Women", "Ana Abiyedh Poudrée", "Qaed Al Fursan", "Mayar", "Mohra Silky Rose", "Yara Moi", "Ajwad"]
+    },
+    "Tom Ford": {
+        H: ["Ombré Leather", "Grey Vetiver", "Noir Extreme", "Tobacco Vanille", "Oud Wood", "Beau de Jour", "Costa Azzurra", "Neroli Portofino", "Fucking Fabulous", "Tom Ford For Men"],
+        M: ["Black Orchid", "Velvet Orchid", "Lost Cherry", "Bitter Peach", "Rose Prick", "Soleil Blanc", "Orchid Soleil", "Jasmin Rouge", "White Suede", "Café Rose"]
+    },
+    "Perry Ellis": {
+        H: ["360° For Men", "360° Red", "Reserve", "360° Very Blue", "Portfolio", "360° Black", "Perry Ellis M", "18 For Men", "Cobalt", "Sky"],
+        M: ["360° For Women", "360° Coral", "18 For Women", "360° Purple", "Reserve For Her", "360° Red Women", "Love", "Pure Blue", "360° Pink", "Midnight"]
+    },
+    "Antonio Banderas": {
+        H: ["The Secret", "Blue Seduction", "King of Seduction", "The Golden Secret", "Power of Seduction", "Mediterráneo", "Diavolo", "The Icon", "Black Seduction", "King Absolute"],
+        M: ["Her Secret", "Blue Seduction Her", "Her Golden Secret", "Queen of Seduction", "Her Secret Desire", "Her Secret Temptation", "Lively Muse", "Her Secret Blossom", "Blue Drop", "The Icon Splendid"]
+    },
+    "Givenchy": {
+        H: ["Gentleman", "Pi", "Gentleman Society", "Givenchy Pour Homme", "Blue Label", "Gentleman Boisée", "Xeryus Rouge", "Play For Him", "Insensé Ultramarine", "Reserve Privée"],
+        M: ["L'Interdit", "Irresistible", "Amarige", "Ange ou Démon", "Organza", "Very Irresistible", "Hot Couture", "L'Interdit Rouge", "Dahlia Divin", "Live Irresistible"]
+    },
+    "Bath & Body Works": {
+        H: ["Ocean", "Noir", "Teakwood", "Graphite", "Freshwater", "Bourbon", "Atlantic", "Canyon", "Marble", "Midnight"],
+        M: ["Japanese Cherry Blossom", "A Thousand Wishes", "Warm Vanilla Sugar", "Gingham", "Into The Night", "Moonlight Path", "Pure Wonder", "You're The One", "Champagne Toast", "Dark Kiss"]
+    },
+    "Hause Caps Special": {
+        H: ["Eros Energy", "Pour Homme", "Dylan Blue", "Eros Flame", "Blue Jeans", "Man Eau Fraîche", "The Dreamer", "Eros Parfum", "Oud Noir", "Versace L'Homme"],
+        M: ["Bright Crystal", "Crystal Noir", "Yellow Diamond", "Dylan Blue Her", "Dylan Purple", "Eros Pour Femme", "Versace Woman", "Red Jeans", "Vanitas", "Bright Crystal Absolu"]
+    }
+};
+
+const grid = document.getElementById('mainGrid');
+const nav = document.getElementById('nav');
+const search = document.getElementById('search');
+
+function init() {
+    Object.keys(data).forEach(brand => {
+        const btn = document.createElement('button');
+        btn.className = 'brand-chip';
+        btn.innerText = brand;
+        btn.onclick = () => filterBrand(brand, btn);
+        nav.appendChild(btn);
+    });
+    render('all');
+}
+
+function render(filter = 'all', query = '') {
+    grid.innerHTML = '';
+    Object.entries(data).forEach(([brand, types]) => {
+        if (filter !== 'all' && filter !== brand) return;
+
+        const combined = [
+            ...types.H.map(name => ({name, g: 'Hombre', b: brand})),
+            ...types.M.map(name => ({name, g: 'Mujer', b: brand}))
+        ];
+
+        combined.forEach(p => {
+            if (query && !p.name.toLowerCase().includes(query.toLowerCase()) && !p.b.toLowerCase().includes(query.toLowerCase())) return;
+
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            // LÓGICA DE IMAGEN: Si el nombre está en la lista real, úsala. Si no, usa una elegante de repuesto.
+            const imageUrl = perfumeImages[p.name] || `https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&q=60&w=300&sig=${encodeURIComponent(p.b)}`;
+
+            card.innerHTML = `
+                <div class="img-container">
+                    <span class="gender-tag">${p.g}</span>
+                    <img src="${imageUrl}" alt="${p.name}">
+                </div>
+                <div class="info">
+                    <div class="brand-name">${p.b}</div>
+                    <div class="perfume-name">${p.name}</div>
+                </div>
+                <a href="${insta}" class="btn-insta">Pedir por Instagram</a>
+            `;
+            grid.appendChild(card);
+        });
+    });
+}
+
+function filterBrand(brand, btn) {
+    document.querySelectorAll('.brand-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render(brand);
+}
+
+search.addEventListener('input', (e) => {
+    render('all', e.target.value);
+});
+
+init();
+</script>
+</body>
+</html>
